@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - develop
 
   workflow_dispatch:
 
@@ -16,6 +17,22 @@ jobs:
       # 1. Checkout source code
       - name: Checkout source
         uses: actions/checkout@v4
+
+      # 2. Xác định môi trường theo nhánh
+      - name: Set enviroment variables
+        run: |
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            echo "IMAGE_NAME=hao-api" >> $GITHUB_ENV
+            echo "DEPLOY_DIR=/opt/hao_api" >> $GITHUB_ENV
+            echo "COMPOSE_FILE=compose.prod.yaml" >> $GITHUB_ENV
+          elif [ "${{ github.ref_name }}" = "develop" ]; then
+            echo "IMAGE_NAME=hao-api-dev" >> $GITHUB_ENV
+            echo "DEPLOY_DIR=/opt/hao_api_dev" >> $GITHUB_ENV
+            echo "COMPOSE_FILE=compose.dev.yaml" >> $GITHUB_ENV
+          else
+            echo "Nhánh không được hỗ trợ deploy"
+            exit 1
+          fi
 
       # 2. Setup .NET 9
       - name: Setup .NET
@@ -49,10 +66,14 @@ jobs:
       # 7. Deploy to VPS
       - name: Deploy to VPS
         uses: appleboy/ssh-action@v1
+        env:
+          DEPLOY_DIR: ${{ env.DEPLOY_DIR }}
+          COMPOSE_FILE: ${{ env.COMPOSE_FILE }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USERNAME }}
           key: ${{ secrets.VPS_SSH_KEY }}
+          envs: DEPLOY_DIR,COMPOSE_FILE
           script: |
             cd /opt/hao_api
 
