@@ -1,0 +1,12 @@
+﻿services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: api
+    restart: on-failure
+    networks:
+      - hao_profile_server
+
+networks:
+  demo-net:

@@ -1,0 +1,24 @@
+﻿# Build output
+bin/
+obj/
+publish/
+ 
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+ 
+# Test & logs
+TestResults/
+*.log
+ 
+# Secrets & cấu hình cục bộ
+appsettings.Development.json
+.env
+ 
+# Hệ điều hành
+.DS_Store
+Thumbs.db
+ 
