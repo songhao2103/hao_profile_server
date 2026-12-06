@@ -61,7 +61,7 @@ jobs:
         with:
           context: .
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/hao-api:latest
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:latest
 
       # 7. Deploy to VPS
       - name: Deploy to VPS
@@ -75,15 +75,16 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           envs: DEPLOY_DIR,COMPOSE_FILE
           script: |
-            cd /opt/hao_api
+            echo "DEPLOY_DIR=$DEPLOY_DIR, COMPOSE_FILE=$COMPOSE_FILE"
+            cd "$DEPLOY_DIR"
 
             echo "Pulling latest Docker image..."
-            docker compose -f compose.prod.yaml pull
+            docker compose -f "$COMPOSE_FILE" pull
 
             echo "Restarting API..."
-            docker compose -f compose.prod.yaml up -d
+            docker compose -f "$COMPOSE_FILE" up -d
 
             echo "Removing unused images..."
-            docker image prune -f
+            docker compose -f "$COMPOSE_FILE" ps
 
             echo "Deployment completed!"
