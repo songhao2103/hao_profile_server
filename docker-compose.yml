@@ -3,10 +3,14 @@
     build:
       context: .
       dockerfile: Dockerfile
+    ports:
+      - "5000:8080"
     container_name: api
     restart: on-failure
     networks:
       - hao_profile_server
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
 
 networks:
-  demo-net:
+  hao_profile_server:
